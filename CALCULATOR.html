@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spark Price Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --card-bg: rgba(24, 24, 27, 0.8);
+      --border: rgba(255, 255, 255, 0.05);
+      /* Brand Colors from Spark Logo */
+      --primary: #ff4d94;
+      /* Vivid Pink */
+      --secondary: #ff983d;
+      /* Spark Orange */
+      --accent: #ffcb47;
+      /* Yellow Glow */
+      --primary-glow: rgba(255, 77, 148, 0.2);
+      --secondary-glow: rgba(255, 152, 61, 0.2);
+      --text: #ffffff;
+      --text-dim: #a1a1aa;
+      --input-bg: rgba(0, 0, 0, 0.3);
+      --gradient-brand: linear-gradient(135deg, #ff4d94 0%, #ff983d 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(255, 77, 148, 0.1) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(255, 152, 61, 0.08) 0px, transparent 50%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 20px;
+    }
+
+    @keyframes entryUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes logoFloat {
+
+      0%,
+      100% {
+        transform: translateY(0) scale(1);
+        filter: drop-shadow(0 0 15px rgba(255, 77, 148, 0.2));
+      }
+
+      50% {
+        transform: translateY(-8px) scale(1.03);
+        filter: drop-shadow(0 0 25px rgba(255, 152, 61, 0.3));
+      }
+    }
+
+    .main-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 40px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.6);
+      animation: entryUp 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .logo-box {
+      margin-bottom: 20px;
+      animation: logoFloat 6s infinite ease-in-out;
+    }
+
+    .logo-box img {
+      width: 140px;
+      height: auto;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: var(--gradient-brand);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .grid-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .input-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-left: 4px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      transition: all 0.3s ease;
+      appearance: none;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: rgba(255, 77, 148, 0.03);
+      box-shadow: 0 0 0 4px var(--primary-glow);
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23ffffff'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px;
+      padding-right: 40px;
+    }
+
+    select option {
+      background: #18181b;
+      color: white;
+    }
+
+    /* Highlighted Rate with Spark Vibe */
+    .rate-field {
+      border: 2px solid var(--secondary) !important;
+      background: rgba(255, 152, 61, 0.05) !important;
+      color: var(--secondary) !important;
+      font-size: 22px !important;
+      font-weight: 800 !important;
+      text-align: center;
+      box-shadow: 0 0 15px var(--secondary-glow);
+    }
+
+    .btn-calculate {
+      width: 100%;
+      background: var(--gradient-brand);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 5px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 10px 20px -5px var(--primary-glow);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-calculate:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px -5px var(--primary-glow);
+      filter: saturate(1.2) brightness(1.1);
+    }
+
+    .btn-calculate:active {
+      transform: translateY(0);
+    }
+
+    #result {
+      margin-top: 35px;
+      display: none;
+      animation: entryUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .invoice-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 25px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .invoice-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 4px;
+      background: var(--gradient-brand);
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .total-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .total-amount {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      text-shadow: 0 0 15px rgba(255, 203, 71, 0.3);
+    }
+
+    .details-row {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .detail-item {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .detail-value {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    @media (max-width: 500px) {
+      .main-card {
+        padding: 30px 20px;
+      }
+
+      .grid-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      h1 {
+        font-size: 22px;
+      }
+
+      .total-amount {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="main-card">
+    <div class="header">
+      <div class="logo-box">
+        <img src="ogo.png" alt="Spark Logo">
+      </div>
+      <h1>Spark Calculator</h1>
+    </div>
+
+    <div class="grid-row">
+      <div class="input-cell">
+        <label>Width</label>
+        <input type="number" id="width" placeholder="0.0" min="0">
+      </div>
+      <div class="input-cell">
+        <label>Height</label>
+        <input type="number" id="height" placeholder="0.0" min="0">
+      </div>
+    </div>
+
+    <div class="grid-row">
+      <div class="input-cell">
+        <label>Unit</label>
+        <select id="unit">
+          <option value="feet">Feet (ft)</option>
+          <option value="inches">Inches (in)</option>
+          <option value="centimeters">CM (cm)</option>
+        </select>
+      </div>
+      <div class="input-cell">
+        <label>Quantity</label>
+        <input type="number" id="quantity" value="1" min="1">
+      </div>
+    </div>
+
+    <div class="input-cell" style="margin-bottom: 15px;">
+      <label>Material Selection</label>
+      <select id="material" onchange="updateRate()">
+        <option value="Sav">Sav (Sticker)</option>
+        <option value="Flexy">Flexy (Banner)</option>
+        <option value="OneWay">One Way Vision</option>
+        <option value="Reflective">Reflective</option>
+        <option value="Transparent">Transparent</option>
+      </select>
+    </div>
+
+    <div class="input-cell" style="margin-bottom: 25px;">
+      <label>Rate per sq. ft (GH₵)</label>
+      <input type="number" id="rate" class="rate-field" step="0.01" placeholder="0.00">
+    </div>
+
+    <button class="btn-calculate" onclick="calculate()">Generate Quote</button>
+
+    <div id="result">
+      <div class="invoice-card">
+        <div class="total-row">
+          <div class="total-title">Total Quote</div>
+          <div class="total-amount" id="totalDisplay">GH₵ 0.00</div>
+        </div>
+        <div class="details-row" id="detailsDisplay">
+          <!-- Breakdown -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const basePrices = { Sav: 5.0, Flexy: 6.0, OneWay: 8.0, Reflective: 8.0, Transparent: 8.0 };
+    const bulkPrices = { Sav: 4.0, Flexy: 5.0, OneWay: 7.0, Reflective: 8.0, Transparent: 7.0 };
+
+    function getAreaInFeet() {
+      const w = parseFloat(document.getElementById('width').value) || 0;
+      const h = parseFloat(document.getElementById('height').value) || 0;
+      const u = document.getElementById('unit').value;
+      let area = w * h;
+      if (u === "inches") area /= 144;
+      else if (u === "centimeters") area /= 929.03;
+      return area;
+    }
+
+    function updateRate() {
+      const area = getAreaInFeet();
+      const material = document.getElementById('material').value;
+      const rate = (area >= 40) ? bulkPrices[material] : basePrices[material];
+      document.getElementById('rate').value = rate.toFixed(2);
+    }
+
+    ['width', 'height', 'unit', 'material'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateRate);
+      document.getElementById(id).addEventListener('change', updateRate);
+    });
+
+    function calculate() {
+      const w = parseFloat(document.getElementById('width').value);
+      const h = parseFloat(document.getElementById('height').value);
+      const qty = parseInt(document.getElementById('quantity').value);
+      const rate = parseFloat(document.getElementById('rate').value);
+
+      if (!w || !h || !qty || isNaN(rate)) {
+        alert("Please enter valid details.");
+        return;
+      }
+
+      const areaPerUnit = getAreaInFeet();
+      const totalArea = areaPerUnit * qty;
+      const totalPrice = totalArea * rate;
+
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('totalDisplay').innerText = `GH₵ ${totalPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+
+      document.getElementById('detailsDisplay').innerHTML = `
+      <div class="detail-item"><span>Unit Area</span><span class="detail-value">${areaPerUnit.toFixed(2)} sq. ft</span></div>
+      <div class="detail-item"><span>Material Rate</span><span class="detail-value">GH₵ ${rate.toFixed(2)}/sqft</span></div>
+      <div class="detail-item"><span>Quantity</span><span class="detail-value">${qty} units</span></div>
+      <div class="detail-item" style="margin-top: 5px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 5px;">
+        <span>Total Material Area</span><span class="detail-value">${totalArea.toFixed(2)} sq. ft</span>
+      </div>
+    `;
+    }
+
+    updateRate();
+  </script>
+
+</body>
+
+</html>
